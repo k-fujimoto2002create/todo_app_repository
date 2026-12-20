@@ -1,3 +1,5 @@
+import datetime as dt
+
 categorylist = ["仕事", "勉強", "生活", "その他"]
 prioritylist = ["低", "中", "高"]
 
@@ -17,7 +19,20 @@ def add() :
         else :
             print("仕事・勉強・生活・その他の中から選んでください")
             continue
-    newdict = {"task":newtask, "priority":priority, "category":category, "comp":False}
+    while True :
+        date_string = input("期限を設定してください（yyyymmdd または 期限なし）：")
+        if date_string == "期限なし" :
+            date = date_string
+            break
+        else :
+            try :
+                date = dt.date.fromisoformat(date_string)
+                break
+            except ValueError:
+                print("正しい値を入力してください")
+                continue
+
+    newdict = {"task":newtask, "priority":priority, "category":category, "deadline":date, "comp":False}
     return newdict
 
 def display(datalist) :
@@ -25,9 +40,9 @@ def display(datalist) :
         print("--- タスク一覧 ---")
         for i, data in enumerate(datalist, 1) :
             if data["comp"] :
-                print(f"★ {i}. {data["task"]} [{data["priority"]}] [{data["category"]}]")
+                print(f"★ {i}. {data["task"]} [{data["priority"]}] [{data["category"]}] {data["deadline"]}")
             else :
-                print(f"{i}. {data["task"]} [{data["priority"]}] [{data["category"]}]")
+                print(f"{i}. {data["task"]} [{data["priority"]}] [{data["category"]}] {data["deadline"]}")
     else :
         print("データがありません。先にデータを読み込むか、新たに作成してください")
 
@@ -77,7 +92,7 @@ def save(datalist) :
     file = "todo_list.txt"
     with open(file, "wt", encoding="utf-8") as fileobj :
         for data in datalist :
-            fileobj.write(f"{data["task"]},{data["priority"]},{data["category"]},{int(data["comp"])}\n")
+            fileobj.write(f"{data["task"]},{data["priority"]},{data["category"]},{data["deadline"]},{int(data["comp"])}\n")
 
 def load(datalist) :
     file = "todo_list.txt"
@@ -90,8 +105,9 @@ def load(datalist) :
                 task = data[0]
                 priority = data[1]
                 category = data[2]
-                comp = bool(int(data[3]))
-                datadict = {"task":task, "priority":priority, "category":category, "comp":comp}
+                deadline = data[3]
+                comp = bool(int(data[4]))
+                datadict = {"task":task, "priority":priority, "category":category, "deadline":deadline, "comp":comp}
                 datalist.append(datadict)
             else :
                 break                
@@ -127,10 +143,23 @@ def edit(datalist) :
                     else :
                         print("仕事・勉強・生活・その他の中から選んでください")
                         continue
+                while True :
+                    print(f"現在の期限：{data["deadline"]}")
+                    date_string = input("新しい期限（yyyymmdd または 期限なし）：")
+                    if date_string == "期限なし" :
+                       deadline = date_string
+                       break
+                    else :
+                        try :
+                            deadline = dt.date.fromisoformat(date_string)
+                            break
+                        except ValueError:
+                            print("正しい値を入力してください")
+                            continue
             else :
                 print("正しい番号を入力してください")
                 continue
-            newdict = {"task":newtask, "priority":priority, "category":category, "comp":comp}
+            newdict = {"task":newtask, "priority":priority, "category":category, "deadline":deadline, "comp":comp}
             datalist[index] = newdict
             print("タスクを更新しました")
             break
